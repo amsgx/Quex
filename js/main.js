@@ -23,6 +23,13 @@ function init() {
   wireResults();
   wireTiebreak();
   maybeResume();
+  
+  // Registro del Service Worker (PWA / offline)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
 }
 
 // ===== Modal y botones globales =====
