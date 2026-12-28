@@ -1,0 +1,10 @@
+{
+  "name": "Verdad o Reto — Juego de preguntas y retos",
+  "short_name": "Verdad o Reto",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1b1233",
+  "theme_color": "#1b1233",
+  "lang": "es",
+  "icons": []
+}

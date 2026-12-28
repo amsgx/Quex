@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es" data-fontscale="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Juego de preguntas y retos para amigos. Accesible y sin registro.">
+  <title>Verdad o Reto — Juego de preguntas y retos</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1b1233">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <!-- Anuncios para lectores de pantalla -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-urgent" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+  <header class="app-header">
+    <h1 id="app-title">Verdad o Reto</h1>
+    <div class="header-actions">
+      <button id="btn-open-rules" class="icon-btn" aria-label="Ver reglas">Reglas</button>
+      <button id="btn-open-settings" class="icon-btn" aria-label="Configuración de accesibilidad">Accesibilidad</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- BIENVENIDA -->
+    <section id="screen-welcome" class="screen" aria-labelledby="h-welcome">
+      <h2 id="h-welcome" tabindex="-1">Bienvenido/a</h2>
+      <p class="lead">Un juego de preguntas y retos por turnos para grupos de 2 a 6 amigos con confianza. Cada jugador responde o cumple retos en 5 niveles de dificultad creciente.</p>
+      <ul class="feature-list">
+        <li>Sin registro ni cuentas.</li>
+        <li>Se juega desde un solo dispositivo.</li>
+        <li>Funciona con lector de pantalla y teclado.</li>
+      </ul>
+      <div class="btn-row">
+        <button id="btn-start" class="btn btn-primary">Comenzar</button>
+        <button id="btn-rules" class="btn btn-secondary">Consultar reglas</button>
+      </div>
+    </section>
+
+    <!-- NÚMERO DE JUGADORES -->
+    <section id="screen-count" class="screen" hidden aria-labelledby="h-count">
+      <h2 id="h-count" tabindex="-1">¿Cuántos jugadores participan?</h2>
+      <p>Elige entre 2 y 6 jugadores.</p>
+      <fieldset class="fieldset-count">
+        <legend>Cantidad de participantes</legend>
+        <div class="radio-grid" role="radiogroup" aria-label="Cantidad de participantes">
+          <label><input type="radio" name="playercount" value="2"> 2</label>
+          <label><input type="radio" name="playercount" value="3"> 3</label>
+          <label><input type="radio" name="playercount" value="4" checked> 4</label>
+          <label><input type="radio" name="playercount" value="5"> 5</label>
+          <label><input type="radio" name="playercount" value="6"> 6</label>
+        </div>
+      </fieldset>
+      <div class="btn-row">
+        <button id="btn-count-continue" class="btn btn-primary">Continuar</button>
+        <button id="btn-count-back" class="btn btn-secondary">Volver</button>
+      </div>
+    </section>
+
+    <!-- NOMBRES -->
+    <section id="screen-names" class="screen" hidden aria-labelledby="h-names">
+      <h2 id="h-names" tabindex="-1">Nombres o apodos</h2>
+      <p>Introduce el nombre o apodo de cada participante.</p>
+      <form id="form-names" novalidate>
+        <div id="names-container"></div>
+        <p id="names-error" class="error" role="alert" hidden></p>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Confirmar nombres</button>
+          <button type="button" id="btn-names-back" class="btn btn-secondary">Volver</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- CONFIRMACIÓN -->
+    <section id="screen-confirm" class="screen" hidden aria-labelledby="h-confirm">
+      <h2 id="h-confirm" tabindex="-1">Confirma los participantes</h2>
+      <ul id="confirm-list" class="confirm-list"></ul>
+      <p class="hint">El orden mostrado será el orden de participación.</p>
+      <div class="btn-row">
+        <button id="btn-game-start" class="btn btn-primary">Iniciar partida</button>
+        <button id="btn-confirm-back" class="btn btn-secondary">Editar nombres</button>
+      </div>
+    </section>
+
+    <!-- JUEGO -->
+    <section id="screen-game" class="screen" hidden aria-labelledby="h-game">
+      <h2 id="h-game" class="sr-only" tabindex="-1">Partida en curso</h2>
+
+      <div class="game-bar" role="status" aria-live="polite">
+        <span id="bar-turn" class="chip">Turno: —</span>
+        <span id="bar-level" class="chip">Nivel: 1</span>
+        <span id="bar-round" class="chip">Ronda: 1/3</span>
+        <span id="bar-progress" class="chip">Progreso: 0/0</span>
+      </div>
+
+      <div class="player-banner" aria-live="polite">
+        <p class="turn-label">Es el turno de:</p>
+        <p id="current-player-name" class="player-name">—</p>
+      </div>
+
+      <div id="turn-pre" class="turn-pre">
+        <p class="hint">Cuando estés listo/a, pulsa el botón para ver tu pregunta y tu reto.</p>
+        <button id="btn-reveal" class="btn btn-primary btn-xl">MOSTRAR PREGUNTA Y RETO</button>
+      </div>
+
+      <div id="turn-content" hidden>
+        <div id="shot-banner" class="shot-banner" role="note" hidden>
+          <strong>🥃 SE SUGIERE RESPONDER A ESTA PREGUNTA MIENTRAS SE BEBE UN SHOT</strong>
+          <span class="hint">Sugerencia opcional. El juego se disfruta igual sin alcohol.</span>
+        </div>
+
+        <div class="cards">
+          <article class="card card-question" aria-labelledby="lbl-question">
+            <h3 id="lbl-question" class="card-title">Pregunta</h3>
+            <p id="question-text" class="card-text">—</p>
+          </article>
+          <article class="card card-challenge" aria-labelledby="lbl-challenge">
+            <h3 id="lbl-challenge" class="card-title">Reto</h3>
+            <p id="challenge-text" class="card-text">—</p>
+          </article>
+        </div>
+
+        <form id="form-options" class="options-form">
+          <fieldset>
+            <legend>¿Qué vas a hacer?</legend>
+            <div class="options-grid" role="radiogroup" aria-label="Opciones de turno">
+              <label class="option">
+                <input type="radio" name="option" value="A">
+                <span><strong>A.</strong> Responder la pregunta <em>(2 pts)</em></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="option" value="B">
+                <span><strong>B.</strong> Cumplir el reto <em>(1 pt)</em></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="option" value="C">
+                <span><strong>C.</strong> Responder y cumplir el reto <em>(3 pts)</em></span>
+              </label>
+              <label class="option">
+                <input type="radio" name="option" value="D">
+                <span><strong>D.</strong> No hacer nada <em>(0 pts)</em></span>
+              </label>
+            </div>
+          </fieldset>
+          <p id="options-error" class="error" role="alert" hidden>Selecciona una opción antes de confirmar.</p>
+          <div class="btn-row">
+            <button type="submit" id="btn-confirm-turn" class="btn btn-primary btn-xl">Confirmar y pasar al siguiente</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="game-footer">
+        <button id="btn-scoreboard" class="btn btn-secondary">Ver marcador</button>
+        <button id="btn-restart" class="btn btn-danger">Reiniciar partida</button>
+      </div>
+    </section>
+
+    <!-- RESULTADOS -->
+    <section id="screen-results" class="screen" hidden aria-labelledby="h-results">
+      <h2 id="h-results" tabindex="-1">Resultados finales</h2>
+      <p id="winner-text" class="winner"></p>
+      <table class="results-table" aria-describedby="winner-text">
+        <caption>Clasificación final</caption>
+        <thead>
+          <tr><th scope="col">Posición</th><th scope="col">Jugador</th><th scope="col">Puntos</th></tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+      <div class="btn-row">
+        <button id="btn-tiebreak-start" class="btn btn-primary" hidden>Iniciar desempate</button>
+        <button id="btn-new-game" class="btn btn-secondary">Nueva partida</button>
+      </div>
+    </section>
+
+    <!-- DESEMPATE -->
+    <section id="screen-tiebreak" class="screen" hidden aria-labelledby="h-tiebreak">
+      <h2 id="h-tiebreak" tabindex="-1">Desempate</h2>
+      <p id="tiebreak-intro" class="lead"></p>
+      <p>Los jugadores que no participan en el desempate deben proponer una pregunta y un reto para los empatados.</p>
+
+      <form id="form-tiebreak" novalidate>
+        <div class="field">
+          <label for="tb-question">Pregunta propuesta por el grupo</label>
+          <textarea id="tb-question" rows="2" required></textarea>
+        </div>
+        <div class="field">
+          <label for="tb-challenge">Reto propuesto por el grupo</label>
+          <textarea id="tb-challenge" rows="2" required></textarea>
+        </div>
+        <fieldset>
+          <legend>¿Quién ha completado pregunta y reto?</legend>
+          <div id="tb-players"></div>
+        </fieldset>
+        <p id="tb-error" class="error" role="alert" hidden></p>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Registrar ronda de desempate</button>
+        </div>
+      </form>
+
+      <ol id="tb-history" class="tb-history" aria-label="Historial de desempate"></ol>
+    </section>
+
+  </main>
+
+  <!-- MODAL REGLAS -->
+  <div id="modal-rules" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="h-modal-rules">
+    <div class="modal-content">
+      <h2 id="h-modal-rules">Reglas del juego</h2>
+      <article class="rules">
+        <p>Se juega por turnos, con un solo dispositivo compartido por el grupo.</p>
+        <ol>
+          <li>Cada jugador participa 3 veces en cada uno de los 5 niveles (15 turnos por jugador).</li>
+          <li>En tu turno puedes: responder (2 pts), cumplir el reto (1 pt), ambas (3 pts) o ninguna (0 pts).</li>
+          <li>Las preguntas y retos se eligen al azar y no se repiten durante la partida.</li>
+          <li>Todas las actividades son voluntarias. Puedes rechazar sin penalización social.</li>
+          <li>Si hay empate en el primer puesto, se activa un desempate con preguntas y retos propuestos por el grupo.</li>
+        </ol>
+        <p><strong>Consentimiento:</strong> ningún reto debe implicar coerción, contacto no consentido, desnudos, riesgo físico ni exposición no autorizada. La participación es siempre voluntaria.</p>
+        <p><strong>Shot:</strong> el mensaje sobre el shot es una sugerencia opcional. El juego puede disfrutarse sin consumir alcohol.</p>
+      </article>
+      <button id="btn-close-rules" class="btn btn-primary">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL ACCESIBILIDAD -->
+  <div id="modal-settings" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="h-modal-settings">
+    <div class="modal-content">
+      <h2 id="h-modal-settings">Configuración de accesibilidad</h2>
+      <div class="settings-row">
+        <input type="checkbox" id="set-hc" role="switch">
+        <label for="set-hc">Modo alto contraste</label>
+      </div>
+      <div class="settings-row">
+        <label for="set-font">Tamaño de letra:</label>
+        <select id="set-font">
+          <option value="1">Normal</option>
+          <option value="1.25">Grande</option>
+          <option value="1.5">Muy grande</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <input type="checkbox" id="set-rm" role="switch">
+        <label for="set-rm">Reducir animaciones</label>
+      </div>
+      <button id="btn-close-settings" class="btn btn-primary">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL MARCADOR -->
+  <div id="modal-scoreboard" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="h-modal-score">
+    <div class="modal-content">
+      <h2 id="h-modal-score">Marcador actual</h2>
+      <table class="results-table">
+        <thead><tr><th scope="col">Jugador</th><th scope="col">Puntos</th><th scope="col">Turnos jugados</th></tr></thead>
+        <tbody id="score-body"></tbody>
+      </table>
+      <button id="btn-close-score" class="btn btn-primary">Cerrar</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
